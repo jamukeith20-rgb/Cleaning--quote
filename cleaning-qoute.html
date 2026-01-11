@@ -1,0 +1,99 @@
+<!DOCTYPE html><html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cleaning Quote Calculator</title>
+  <style>
+    body { font-family: Arial, sans-serif; background:#f5f5f5; padding:20px; }
+    .card { background:#fff; max-width:420px; margin:auto; padding:20px; border-radius:10px; box-shadow:0 4px 10px rgba(0,0,0,.1);} 
+    h2 { text-align:center; }
+    label { display:block; margin-top:12px; font-weight:bold; }
+    select, input { width:100%; padding:8px; margin-top:6px; }
+    .addons label { font-weight:normal; }
+    button { width:100%; padding:12px; margin-top:15px; background:#2f855a; color:#fff; border:none; border-radius:6px; font-size:16px; }
+    .result { margin-top:20px; font-size:18px; text-align:center; font-weight:bold; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Cleaning Quote</h2><label>Type of Clean</label>
+<select id="type">
+  <option value="0.8">Residential</option>
+  <option value="0.65">Office</option>
+  <option value="1">Lodge / Airbnb</option>
+</select>
+
+<label>Quote Based On</label>
+<select id="basis" onchange="toggleInput()">
+  <option value="sqm">Square Meters</option>
+  <option value="rooms">Number of Rooms</option>
+</select>
+
+<div id="sqmInput">
+  <label>Size (m²)</label>
+  <input type="number" id="sqm" placeholder="e.g. 120" />
+</div>
+
+<div id="roomInput" style="display:none">
+  <label>Number of Rooms</label>
+  <input type="number" id="rooms" placeholder="e.g. 5" />
+</div>
+
+<label>Clean Level</label>
+<select id="level">
+  <option value="0.8">Light</option>
+  <option value="1">Standard</option>
+  <option value="1.4">Deep</option>
+</select>
+
+<label>Frequency</label>
+<select id="frequency">
+  <option value="1">Once-off</option>
+  <option value="0.85">Weekly (15% off)</option>
+  <option value="0.9">Bi-weekly (10% off)</option>
+  <option value="0.95">Monthly (5% off)</option>
+</select>
+
+<label>Add-ons</label>
+<div class="addons">
+  <label><input type="checkbox" value="15" /> Oven</label>
+  <label><input type="checkbox" value="10" /> Fridge</label>
+  <label><input type="checkbox" value="20" /> Windows</label>
+  <label><input type="checkbox" value="10" /> Laundry</label>
+  <label><input type="checkbox" value="25" /> Turnover Clean</label>
+</div>
+
+<button onclick="calculate()">Calculate Quote</button>
+
+<div class="result" id="result"></div>
+
+  </div><script>
+function toggleInput() {
+  const basis = document.getElementById('basis').value;
+  document.getElementById('sqmInput').style.display = basis === 'sqm' ? 'block' : 'none';
+  document.getElementById('roomInput').style.display = basis === 'rooms' ? 'block' : 'none';
+}
+
+function calculate() {
+  const rate = parseFloat(document.getElementById('type').value);
+  const level = parseFloat(document.getElementById('level').value);
+  const frequency = parseFloat(document.getElementById('frequency').value);
+  const basis = document.getElementById('basis').value;
+
+  let base = 0;
+  if (basis === 'sqm') {
+    const sqm = parseFloat(document.getElementById('sqm').value || 0);
+    base = sqm * rate;
+  } else {
+    const rooms = parseFloat(document.getElementById('rooms').value || 0);
+    base = rooms * 25; // flat per-room rate
+  }
+
+  let addons = 0;
+  document.querySelectorAll('.addons input:checked').forEach(a => addons += parseFloat(a.value));
+
+  const total = ((base * level) + addons) * frequency;
+  document.getElementById('result').innerText = `Estimated Quote: $${total.toFixed(2)}`;
+}
+</script></body>
+</html>
